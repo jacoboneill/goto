@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"crypto/rand"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -74,7 +75,7 @@ func NewURLController(ctx context.Context, url string, title *string) (string, e
 		Url:   url,
 	}
 	if title != nil {
-		createURLParams.Title = *title
+		createURLParams.Title = sql.NullString{String: *title, Valid: true}
 	}
 
 	if err := Queries.CreateURL(ctx, createURLParams); err != nil {
