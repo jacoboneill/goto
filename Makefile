@@ -1,11 +1,14 @@
 APP=url_shortner
 
-.PHONY: lint build run clean
+.PHONY: sqlc lint build run clean
+
+sqlc:
+	docker run --rm -v ./sqlc.yaml:/src/sqlc.yaml -v ./internal/db:/src/internal/db -w /src sqlc/sqlc generate
 
 lint:
-	golangci-lint run ./...
+	docker build --target lint --output type=cacheonly .
 
-build: lint
+build:
 	docker build -t $(APP) .
 
 run: build

@@ -6,14 +6,20 @@ COPY ./internal/db ./internal/db
 
 RUN ["/workspace/sqlc", "generate"]
 
-FROM golang:1.26.3-alpine AS build
+FROM golangci/golangci-lint:latest AS lint
 WORKDIR /src
 
-COPY go.mod .
+COPY go.mod go.sum ./
 RUN go mod download
 
 COPY . .
-COPY --from=sqlc /src/*.go ./internal/db 
+COPY --from=sqlc /src/internal/db/*.go ./internal/db
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    --mount=type=cache,target=/root/.cache/golangci-lint \
+    golangci-lint run ./...
+
+FROM lint AS build
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=0 go build -o /bin/server ./cmd/server
