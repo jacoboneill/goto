@@ -53,11 +53,11 @@ func generateUniqueToken(ctx context.Context) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		existsInt, err := Queries.TokenExists(ctx, token)
+		exists, err := Queries.TokenExists(ctx, token)
 		if err != nil {
 			return "", err
 		}
-		if exists := existsInt != 0; !exists {
+		if !exists {
 			return token, nil
 		}
 	}
