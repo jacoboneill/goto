@@ -32,6 +32,7 @@ func initDatabase() (*db.Queries, error) {
 func initMux() *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{token}", handlers.RedirectHandler)
+	mux.HandleFunc("GET /{token}/stats", handlers.AnalyticsHandler)
 	mux.HandleFunc("POST /", handlers.NewURLHandler)
 
 	return mux
