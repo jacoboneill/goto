@@ -12,7 +12,7 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/jacoboneill/url-shortner/internal/db"
+	"github.com/jacoboneill/goto/internal/db"
 )
 
 type NewURLRequest struct {

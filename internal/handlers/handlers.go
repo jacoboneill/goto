@@ -1,5 +1,5 @@
 package handlers
 
-import "github.com/jacoboneill/url-shortner/internal/db"
+import "github.com/jacoboneill/goto/internal/db"
 
 var Queries *db.Queries

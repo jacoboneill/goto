@@ -8,8 +8,8 @@ import (
 	"log/slog"
 	"net/http"
 
-	db "github.com/jacoboneill/url-shortner/internal/db"
-	"github.com/jacoboneill/url-shortner/internal/handlers"
+	db "github.com/jacoboneill/goto/internal/db"
+	"github.com/jacoboneill/goto/internal/handlers"
 	_ "modernc.org/sqlite"
 )
 

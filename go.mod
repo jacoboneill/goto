@@ -1,4 +1,4 @@
-module github.com/jacoboneill/url-shortner
+module github.com/jacoboneill/goto
 
 go 1.26.3
 
