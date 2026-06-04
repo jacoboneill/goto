@@ -1,40 +1,31 @@
 package handlers
 
 import (
-	"context"
-	"database/sql"
-	"errors"
 	"fmt"
-	"log/slog"
-	"net/http"
+	"net/url"
 	"strings"
+
+	"github.com/jacoboneill/goto/internal/controllers"
 )
 
-type Analytics struct {
-	Title     sql.NullString
-	URL       string
-	Clicks24H int
-	Clicks7D  int
-}
-
-func AnalyticsController(ctx context.Context, token string) (*Analytics, error) {
-	res, err := Queries.GetAnalytics(ctx, token)
-	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil, fmt.Errorf("%w, %w", ErrTokenNotFound, err)
-		}
-		return nil, err
+func validateURL(URL *string) (string, error) {
+	if URL == nil {
+		return "", ErrInvalidURL
 	}
 
-	return &Analytics{
-		Title:     res.Title,
-		URL:       res.Url,
-		Clicks24H: int(res.Clicks24H),
-		Clicks7D:  int(res.Clicks7D),
-	}, nil
+	u, err := url.ParseRequestURI(*URL)
+	if err != nil {
+		return "", fmt.Errorf("%w, %w", ErrParseRequestURI, err)
+	}
+
+	if u.Scheme != "http" && u.Scheme != "https" {
+		return "", ErrInvalidURLScheme
+	}
+
+	return u.String(), nil
 }
 
-func analyticsDashboardString(token string, analytics *Analytics) string {
+func analyticsDashboardBuilder(token string, analytics *controllers.Analytics) string {
 	const padding = "  "
 	colsWidth := func(n, c int) int {
 		return n*c + (n-1)*(2*len(padding)+1)
@@ -142,26 +133,4 @@ func analyticsDashboardString(token string, analytics *Analytics) string {
 	writeRow(&b, fmt.Sprintf("24h clicks\n%d", analytics.Clicks24H), fmt.Sprintf("7d clicks\n%d", analytics.Clicks7D))
 	writeSeparator(2, 0)
 	return b.String()
-}
-
-func AnalyticsHandler(w http.ResponseWriter, r *http.Request) {
-	token := r.PathValue("token")
-	analytics, err := AnalyticsController(r.Context(), token)
-	if err != nil {
-		if errors.Is(err, ErrTokenNotFound) {
-			slog.Warn("user attempted to get analytics on non-existent token", "token", token)
-			http.Error(w, "bad request", http.StatusBadRequest)
-		} else {
-			slog.Error("internal server error", "error", err)
-			http.Error(w, "internal server error", http.StatusInternalServerError)
-		}
-		return
-	}
-
-	slog.Info("user requested stats", "token", token)
-	w.Header().Set("Content-Type", "text/plain")
-	if _, err := w.Write([]byte(analyticsDashboardString(token, analytics))); err != nil {
-		slog.Error("server failed to respond", "error", err)
-		http.Error(w, "internal server error", http.StatusInternalServerError)
-	}
 }

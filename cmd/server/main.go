@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/jacoboneill/goto/internal/controllers"
 	db "github.com/jacoboneill/goto/internal/db"
 	"github.com/jacoboneill/goto/internal/handlers"
 	_ "modernc.org/sqlite"
@@ -29,23 +30,23 @@ func initDatabase() (*db.Queries, error) {
 	return db.New(conn), nil
 }
 
-func initMux() *http.ServeMux {
+func initMux(h *handlers.Handler) *http.ServeMux {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /{token}", handlers.RedirectHandler)
-	mux.HandleFunc("GET /{token}/stats", handlers.AnalyticsHandler)
-	mux.HandleFunc("POST /", handlers.NewURLHandler)
+	mux.HandleFunc("GET /{token}", h.Redirect)
+	mux.HandleFunc("GET /{token}/stats", h.Analytics)
+	mux.HandleFunc("POST /", h.NewURL)
 
 	return mux
 }
 
 func main() {
-	mux := initMux()
-	queries, err := initDatabase()
+	store, err := initDatabase()
 	if err != nil {
 		slog.Error("failed to initialise database", "error", err)
 		return
 	}
-	handlers.Queries = queries
+	ctrl := controllers.New(store)
+	mux := initMux(handlers.New(ctrl))
 
 	const port = 8000
 	slog.Info("starting server", "port", port)
