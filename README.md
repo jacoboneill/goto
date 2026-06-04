@@ -23,7 +23,7 @@ curl http://www.example.com:8000 \
 `title` is optional, responds with the generated token
 
 ```json
-{"url_token", "Ab3xY9"}
+{ "token": "Ab3xY9" }
 ```
 
 ## Goto a short URL
